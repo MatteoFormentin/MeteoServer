@@ -1,13 +1,14 @@
-var express = require('express');
+const database = require("../connection");
+const logger = require("../../utils/logger");
 
 module.exports.queryUpdateAvailable = async function (model) {
-    var query = 'SELECT Id, Model, Version, FileName, Stamp FROM FirmwareUpdate WHERE Model=? ORDER BY Stamp DESC';
+    const query = "SELECT Id, Model, Version, FileName, Stamp FROM FirmwareUpdate WHERE Model=? ORDER BY Stamp DESC";
     let station_update_available;
     try {
-        let res = await database.asynchQuery(query, [
+        const res = await database.asynchQuery(query, [
             model
         ]);
-        if (res.length == 0) {
+        if (res.length === 0) {
             station_update_available = [];
         } else {
             station_update_available = {
@@ -18,8 +19,8 @@ module.exports.queryUpdateAvailable = async function (model) {
             };
         }
     } catch (err) {
-        logger.error("DATABASE: Error quering for firmware update available by model: " + model);
+        logger.error(`DATABASE: Error quering for firmware update available by model: ${model}`);
         throw err;
     }
     return station_update_available;
-}
+};

@@ -1,33 +1,24 @@
-var express = require('express');
-var router = express.Router();
+const express = require("express");
+const router = express.Router();
+const passport = require("passport");
 
-router.get("/", function (req, res) {
+router.get("/", (req, res) => {
     if (req.isAuthenticated()) {
-        res.redirect('/')
-    }
-    else {
-        if (req.device.type === "phone") {
-            res.render('mobile/m_login', {
-                title: 'Meteo Server',
-                logged_user: req.user,
-                message: req.flash()
-            });
-        } else {
-            res.render('login', {
-                title: 'Meteo Server',
-                logged_user: req.user,
-                message: req.flash()
-            });
-        }
-
+        res.redirect("/");
+    } else {
+        res.render("login", {
+            title: "Meteo Server",
+            logged_user: req.user,
+            message: req.flash()
+        });
     }
 });
 
 //Dati inviati per effettuare il login
-router.post('/',
-    passport.authenticate('login', {
-        successRedirect: '/',
-        failureRedirect: '/login',
+router.post("/",
+    passport.authenticate("login", {
+        successRedirect: "/",
+        failureRedirect: "/login",
         failureFlash: true
     })
 );

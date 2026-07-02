@@ -1,6 +1,3 @@
-var express = require('express');
-
-
 module.exports = function ensureAuthenticated(req, res, next) {
     if (req.isAuthenticated()) {
         next();

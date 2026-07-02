@@ -1,31 +1,19 @@
 extends layout
 
 block content
-    style.
-        body {
-            padding: 0;
-            margin: 0;
-        }
-
-        html, body, #mapid {
-            height: 93vh;
-            width: 100vw;
-        }
-
-    div(id="mapid" style="")
+    div(id="mapid")
         script.
             var data = JSON.parse(!{"\'" + stations_data + "\'"});
 
-            if (data !== []) {
+            if (data.length !== 0) {
                 var mymap = L.map('mapid').setView([data[0].latitude, data[0].longitude], 10);
                 L.tileLayer('https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token={accessToken}', {
                     attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC-BY-SA</a>, Imagery © <a href="https://www.mapbox.com/">Mapbox</a>',
                     maxZoom: 18,
                     id: 'mapbox/streets-v11',
-                    accessToken: 'pk.eyJ1IjoibWF0dGVvZm9ybWVudGluIiwiYSI6ImNqbjh2eHpxMDBrd3IzdnBpbDhtbWdnd24ifQ.AzSp0irWfub5D1Y0ybFK2A'
+                    accessToken: !{JSON.stringify(mapbox_token)}
                 }).addTo(mymap);
 
-                var marker = [];
                 data.forEach(function (station) {
                     var m = L.marker([station.latitude, station.longitude]).addTo(mymap);
 
@@ -41,7 +29,7 @@ block content
                     html += "</p>";
 
                     m.bindPopup(html).openPopup();
-                    marker.push(m);
                 });
-            } else document.getElementById('mapid').innerHTML = "Nessuna stazione presente"
-
+            } else {
+                document.getElementById('mapid').innerHTML = "Nessuna stazione presente";
+            }

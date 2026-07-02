@@ -1,7 +1,9 @@
-var express = require('express');
+const moment = require("moment");
+const database = require("../connection");
+const logger = require("../../utils/logger");
 
 module.exports.createFirmwareUpdate = async function (model, version, file_name) {
-    var query = 'INSERT INTO FirmwareUpdate(Model, Version, FileName, Stamp) VALUES (?, ?, ?, ?)';
+    const query = "INSERT INTO FirmwareUpdate(Model, Version, FileName, Stamp) VALUES (?, ?, ?, ?)";
     let res;
     try {
         res = await database.asynchQuery(query, [
@@ -14,5 +16,5 @@ module.exports.createFirmwareUpdate = async function (model, version, file_name)
         logger.error("DATABASE: Error creating firmware update");
         throw err;
     }
-    return res
-}
+    return res;
+};

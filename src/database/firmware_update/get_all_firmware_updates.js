@@ -1,12 +1,12 @@
-var express = require('express');
+const database = require("../connection");
+const logger = require("../../utils/logger");
 
 module.exports.getAllFirmwareUpdates = async function () {
-
-    var query = 'SELECT * FROM FirmwareUpdate'
-    let f_u = [];
+    const query = "SELECT * FROM FirmwareUpdate";
+    const f_u = [];
     try {
-        let res = await database.asynchQuery(query);
-        for(item of res) {
+        const res = await database.asynchQuery(query);
+        for (const item of res) {
             f_u.push({
                 id: item.Id,
                 model: item.Model,
@@ -20,5 +20,4 @@ module.exports.getAllFirmwareUpdates = async function () {
         throw err;
     }
     return f_u;
-}
-
+};

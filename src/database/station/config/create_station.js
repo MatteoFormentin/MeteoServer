@@ -1,11 +1,11 @@
-var express = require('express');
-const { v4: uuidv4 } = require('uuid');
-
+const moment = require("moment");
+const { v4: uuidv4 } = require("uuid");
+const database = require("../../connection");
+const logger = require("../../../utils/logger");
 
 module.exports.createStation = async function (station_name, location, latitude, longitude, altitude) {
-
-    let timestamp = moment.utc().format("Y-M-D H:mm");
-    var query = 'INSERT INTO Station (StationName, Location, Latitude, Longitude, Altitude, Token, LastUpdate) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    const timestamp = moment.utc().format("Y-M-D H:mm");
+    const query = "INSERT INTO Station (StationName, Location, Latitude, Longitude, Altitude, Token, LastUpdate) VALUES (?, ?, ?, ?, ?, ?, ?)";
     let res;
     try {
         res = await database.asynchQuery(query, [
@@ -18,9 +18,8 @@ module.exports.createStation = async function (station_name, location, latitude,
             timestamp
         ]);
     } catch (err) {
-        logger.error("DATABASE: Error creating station, message: " + err.message);
+        logger.error(`DATABASE: Error creating station, message: ${err.message}`);
         throw err;
     }
     return res;
-}
-
+};

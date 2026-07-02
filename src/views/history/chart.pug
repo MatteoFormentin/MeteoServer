@@ -9,10 +9,10 @@ block data
             window.open(dataURL, height=50, width=100)
         }
 
-    div.row
+    div.padding-base.padding-bottom.chart-grid
         //TEMPERATURE
         if(data.temperature !== 'N/A')
-            canvas.col-6(id="TemperatureChart")
+            canvas(id="TemperatureChart")
             script.
                 var ctx = document.getElementById("TemperatureChart").getContext('2d');
                 var myChart = new Chart(ctx, {
@@ -66,7 +66,7 @@ block data
 
         //HUMIDITY
         if(data.humidity !== 'N/A')
-            canvas.col-6(id="HumidityChart")
+            canvas(id="HumidityChart")
             script.
                 var ctx = document.getElementById("HumidityChart").getContext('2d');
                 var myChart = new Chart(ctx, {
@@ -122,7 +122,7 @@ block data
 
         //PRESSURE
         if(data.pressure !== 'N/A')
-            canvas.col-6(id="PressureChart")
+            canvas(id="PressureChart")
             script.
                 var ctx = document.getElementById("PressureChart").getContext('2d');
                 var myChart = new Chart(ctx, {
@@ -177,7 +177,7 @@ block data
 
         //RAIN
         if(data.rain !== 'N/A')
-            canvas.col-6(id = "RainChart")
+            canvas(id="RainChart")
             script.
                 var ctx = document.getElementById("RainChart").getContext('2d');
                 var myChart = new Chart(ctx, {
@@ -233,7 +233,7 @@ block data
 
         //WIND
         if(data.wind !== 'N/A')
-            canvas.col-6(id = "WindChart")
+            canvas(id="WindChart")
             script.
                 var ctx = document.getElementById("WindChart").getContext('2d');
                 var myChart = new Chart(ctx, {
@@ -316,7 +316,7 @@ block data
 
         //Fulmini
         if(data.lighting !== 'N/A')
-            canvas.col-6(id = "LightingChart")
+            canvas(id="LightingChart")
             script.
                 var ctx = document.getElementById("LightingChart").getContext('2d');
                 var myChart = new Chart(ctx, {
@@ -373,7 +373,7 @@ block data
 
         //AIR QUALITY
         if(data.air_quality !== 'N/A')
-            canvas.col-6(id = "AirQualityChart")
+            canvas(id="AirQualityChart")
             script.
                 var ctx = document.getElementById("AirQualityChart").getContext('2d');
                 var myChart = new Chart(ctx, {

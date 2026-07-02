@@ -1,12 +1,12 @@
-var express = require('express');
+const database = require("../../connection");
+const logger = require("../../../utils/logger");
 
 module.exports.getAllStations = async function () {
-    let timestamp = moment.utc().format("Y-M-D H:mm");
-    var query = 'SELECT * FROM Station'
-    let station = [];
+    const query = "SELECT * FROM Station";
+    const station = [];
     try {
-        let res = await database.asynchQuery(query);
-        for (item of res) {
+        const res = await database.asynchQuery(query);
+        for (const item of res) {
             station.push({
                 id: item.Id,
                 name: item.StationName,
@@ -21,9 +21,8 @@ module.exports.getAllStations = async function () {
             });
         }
     } catch (err) {
-        logger.error("DATABASE: Error getting all station , message: " + err.message);
+        logger.error(`DATABASE: Error getting all station , message: ${err.message}`);
         throw err;
     }
     return station;
-}
-
+};

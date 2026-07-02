@@ -1,11 +1,31 @@
-var express = require('express');
-var router = express.Router();
+const express = require("express");
+const router = express.Router();
+const db = require("../../database/database");
+const logger = require("../../utils/logger");
+
+function getNotFound() {
+    return {
+        error: {
+            code: "404",
+            message: "Station not found"
+        }
+    };
+}
+
+function getServerError() {
+    return {
+        error: {
+            code: "500",
+            message: "Iternal Server Error"
+        }
+    };
+}
 
 //TODO: Validate dates params
 
 /* GET single or all station. */
-router.get('/:station_id', function (req, res, next) {
-    var ip = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
+router.get("/:station_id", (req, res) => {
+    const ip = req.headers["x-forwarded-for"] || req.connection.remoteAddress;
     if (req.params.station_id) {
         //GET HISTORY DATA
         if (req.query.date_start && req.query.date_end) {
@@ -15,58 +35,36 @@ router.get('/:station_id', function (req, res, next) {
                 } else {
                     res.status(404).json(getNotFound());
                 }
-            }).catch((err) => {
-                logger.error('API: Error processing get station history data\nstation id: ' + req.params.station_id + '\nRemote IP: ' + ip);
+            }).catch(() => {
+                logger.error(`API: Error processing get station history data\nstation id: ${req.params.station_id}\nRemote IP: ${ip}`);
                 res.status(500).json(getServerError());
             });
         //NO PARAMS -> GET LAST DATA
-        } else { 
+        } else {
             db.querySingleStationLastData(req.params.station_id).then((data) => {
                 if (data) {
                     res.status(200).json(data);
                 } else {
                     res.status(404).json(getNotFound());
                 }
-            }).catch((err) => {
-                logger.error('API: Error processing get station last data\nstation id: ' + req.params.station_id + '\nRemote IP: ' + ip);
+            }).catch(() => {
+                logger.error(`API: Error processing get station last data\nstation id: ${req.params.station_id}\nRemote IP: ${ip}`);
                 res.status(500).json(getServerError());
             });
         }
     }
-}).get('/', function (req, res, next) {
+}).get("/", (req, res) => {
+    const ip = req.headers["x-forwarded-for"] || req.connection.remoteAddress;
     db.listStation().then((data) => {
-        if (data != undefined) {
+        if (data !== undefined) {
             res.json(data);
         } else {
             res.json(getNotFound());
         }
-    }).catch((err) => {
-        logger.error('API: Error processing list all station'+ '\nRemote IP: ' + ip);
+    }).catch(() => {
+        logger.error(`API: Error processing list all station\nRemote IP: ${ip}`);
         res.json(getServerError());
     });
 });
 
-
-function getNotFound() {
-    return {
-        error: {
-            //errors: [],
-            code: "404",
-            message: "Station not found"
-        }
-    }
-}
-
-function getServerError() {
-    return {
-        error: {
-            //errors: [],
-            code: "500",
-            message: "Iternal Server Error"
-        }
-    }
-}
-
-
 module.exports = router;
-

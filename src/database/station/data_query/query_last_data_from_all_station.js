@@ -1,16 +1,14 @@
-var express = require('express');
-
+const database = require("../../connection");
+const db = require("../../database");
 
 module.exports.queryLastDataFromAllStation = async function () {
-
-
-    var all_station_data = [];
-    let station = await database.asynchQuery('SELECT * FROM Station');
+    const allStationData = [];
+    const station = await database.asynchQuery("SELECT * FROM Station");
 
     for (let i = 0; i < station.length; i++) {
-        let data = await db.querySingleStationLastData(station[i].Id);
-        all_station_data.push(data);
+        const data = await db.querySingleStationLastData(station[i].Id);
+        allStationData.push(data);
     }
 
-    return all_station_data;
-}
+    return allStationData;
+};
