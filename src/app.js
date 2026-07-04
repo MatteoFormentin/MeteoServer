@@ -1,38 +1,26 @@
-var createError = require("http-errors");
-var express = require("express");
-var path = require("path");
-var cookieParser = require("cookie-parser");
-var compression = require("compression");
-var cookieParser = require("cookie-parser");
-var flash = require("connect-flash");
-var helmet = require("helmet");
-var session = require("express-session");
-var device = require("express-device");
-var MySQLStore = require('express-mysql-session')(session);
+const createError = require("http-errors");
+const express = require("express");
+const path = require("path");
+const cookieParser = require("cookie-parser");
+const compression = require("compression");
+const flash = require("connect-flash");
+const helmet = require("helmet");
+const session = require("express-session");
+const MySQLStore = require("express-mysql-session")(session);
 
-moment = require('moment')
-const { v4: uuidv4 } = require('uuid');
-crypto = require("crypto");
-async = require("async");
-WORKING_DIR = __dirname;
+const logger = require("./utils/logger");
+const database = require("./database/connection");
 
-
-logger = require("./utils/logger");
-meteoUtils = require('./utils/meteo_utils')
-dateConvert = require('./utils/date_convert')
-
-/*DATABASE MySQL*/
-db = require("./database/database");
+/*DATABASE MySQL - required for its startup side effects (connect + init tables)*/
+require("./database/database");
 
 /*PASSPORT*/
-passport = require("passport");
-var initPassport = require("./passport/init_passport");
-isAuthenticated = require("./passport/is_auth");
-isAdmin = require("./passport/is_admin");
+const passport = require("passport");
+const initPassport = require("./passport/init_passport");
 initPassport();
 
 /*Express*/
-var app = express();
+const app = express();
 
 // view engine setup
 app.set("views", path.join(__dirname, "views"));
@@ -41,13 +29,12 @@ app.set("view engine", "pug");
 app.use(helmet());
 app.use(compression());
 
-//app.use(logger("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
 
-var sessionStore = new MySQLStore({}, database);
+const sessionStore = new MySQLStore({}, database);
 
 app.use(
   session({
@@ -64,26 +51,25 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 app.use(flash());
-app.use(device.capture());
 
 /*Web Routing*/
-var indexRouter = require("./routes/web/index");
-var history = require("./routes/web/history");
-var station = require("./routes/web/station");
+const indexRouter = require("./routes/web/index");
+const history = require("./routes/web/history");
+const station = require("./routes/web/station");
 
-var map = require("./routes/web/map");
-var login = require("./routes/web/user/login");
-var logout = require("./routes/web/user/logout");
-var new_user = require("./routes/web/user/new_user");
-var modify_user = require("./routes/web/user/modify_user");
-var delete_user = require("./routes/web/user/delete_user");
-var configuration = require("./routes/web/config/configuration");
-var configuration_new_station = require("./routes/web/config/station/new_station");
-var configuration_delete_station = require("./routes/web/config/station/delete_station");
-var configuration_modify_station = require("./routes/web/config/station/modify_station");
-var configuration_delete_data = require("./routes/web/config/delete_data");
-var configuration_new_update = require("./routes/web/config/firmware_update/new_update");
-var configuration_delete_update = require("./routes/web/config/firmware_update/delete_update");
+const map = require("./routes/web/map");
+const login = require("./routes/web/user/login");
+const logout = require("./routes/web/user/logout");
+const newUser = require("./routes/web/user/new_user");
+const modifyUser = require("./routes/web/user/modify_user");
+const deleteUser = require("./routes/web/user/delete_user");
+const configuration = require("./routes/web/config/configuration");
+const configurationNewStation = require("./routes/web/config/station/new_station");
+const configurationDeleteStation = require("./routes/web/config/station/delete_station");
+const configurationModifyStation = require("./routes/web/config/station/modify_station");
+const configurationDeleteData = require("./routes/web/config/delete_data");
+const configurationNewUpdate = require("./routes/web/config/firmware_update/new_update");
+const configurationDeleteUpdate = require("./routes/web/config/firmware_update/delete_update");
 
 app.use("/", indexRouter);
 app.use("/history", history);
@@ -92,41 +78,40 @@ app.use("/map", map);
 
 app.use("/login", login);
 app.use("/logout", logout);
-app.use("/user/new_user", new_user);
-app.use("/user/modify_user", modify_user);
-app.use("/user/delete_user", delete_user);
+app.use("/user/new_user", newUser);
+app.use("/user/modify_user", modifyUser);
+app.use("/user/delete_user", deleteUser);
 
 app.use("/config/configuration", configuration);
-app.use("/config/station/new_station", configuration_new_station);
-app.use("/config/station/delete_station", configuration_delete_station);
-app.use("/config/station/modify_station", configuration_modify_station);
+app.use("/config/station/new_station", configurationNewStation);
+app.use("/config/station/delete_station", configurationDeleteStation);
+app.use("/config/station/modify_station", configurationModifyStation);
 
-app.use("/config/firmware_update/new_update", configuration_new_update);
-app.use("/config/firmware_update/delete_update", configuration_delete_update);
+app.use("/config/firmware_update/new_update", configurationNewUpdate);
+app.use("/config/firmware_update/delete_update", configurationDeleteUpdate);
 
-app.use("/config/delete_data", configuration_delete_data);
+app.use("/config/delete_data", configurationDeleteData);
 
 /*API Routing*/
-var update = require("./routes/api/update");
-var api_station = require("./routes/api/station");
-var firmw_updater = require("./routes/api/firmware_update");
+const update = require("./routes/api/update");
+const apiStation = require("./routes/api/station");
+const firmwareUpdater = require("./routes/api/firmware_update");
 
 //Data posting
 app.use("/api/update", update);
-app.use("/api/station", api_station);
-app.use("/api/firmware_update", firmw_updater);
+app.use("/api/station", apiStation);
+app.use("/api/firmware_update", firmwareUpdater);
 
 // catch 404 and forward to error handler
-app.use(function (req, res, next) {
+app.use((req, res, next) => {
   next(createError(404));
 });
 
 // error handler
-app.use(function (err, req, res, next) {
-  // set locals, only providing error in development
-  logger.error("GENERIC ERROR: " + err.message)
+app.use((err, req, res, next) => {
+  logger.error(`GENERIC ERROR: ${err.message}`);
   res.locals.message = err.message;
-  process.exit(-1)
+  process.exit(1);
 });
 
 logger.info("APP: Starting completed. MeteoServer Ready.");

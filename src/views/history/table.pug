@@ -3,7 +3,7 @@ extends history
 block data
 
     //Aggiungere un li per ogni tabella
-    ul.nav.nav-tabs(role='tablist')
+    ul.nav.nav-tabs.margin-top(role='tablist')
         if data.temperature !== 'N/A'
             li.nav-index
                 a.nav-link(data-toggle='tab' href='#temp') TEMPERATURA
@@ -32,7 +32,7 @@ block data
             li.nav-index
                 a.nav-link(data-toggle='tab' href='#air_quality') AIR QUALITY
 
-    div.tab-content
+    div.tab-content.padding-bottom
         //Temperatura
         div.container.tab-pane(id='temp')
             if data.temperature !== 'N/A'

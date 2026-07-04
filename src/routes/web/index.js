@@ -1,29 +1,23 @@
-var express = require('express');
-var router = express.Router();
-
+const express = require("express");
+const router = express.Router();
+const db = require("../../database/database");
+const dateConvert = require("../../utils/date_convert");
 
 /* GET home page. */
-router.get('/', function (req, res, next) {
-    //Execute the async function
+router.get("/", (req, res) => {
     db.queryLastDataFromAllStation().then((data) => {
-        if (req.device.type === "phone") {
-            res.render('mobile/m_index', {
-                title: 'Meteo Server',
-                logged_user: req.user,
-                message: req.flash(),
-                data: data
-            });
-        } else {
-            res.render('index', {
-                title: 'Meteo Server',
-                logged_user: req.user,
-                message: req.flash(),
-                data: data
-            });
-        }
-    }).catch((err) => {
-        req.flash('info', 'Errore');
-        res.redirect('/');
+        data.forEach((item) => {
+            item.online = dateConvert.checkOnline(item.last_update);
+        });
+        res.render("index", {
+            title: "Meteo Server",
+            logged_user: req.user,
+            message: req.flash(),
+            data
+        });
+    }).catch(() => {
+        req.flash("info", "Errore");
+        res.redirect("/");
     });
 });
 

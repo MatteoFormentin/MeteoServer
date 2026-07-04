@@ -1,28 +1,22 @@
-var express = require('express');
-var router = express.Router();
+const express = require("express");
+const router = express.Router();
+const db = require("../../database/database");
+const isAuthenticated = require("../../passport/is_auth");
 
 /* GET map page. */
 
-router.get('/', isAuthenticated, function (req, res, next) {
+router.get("/", isAuthenticated, (req, res) => {
     db.queryLastDataFromAllStation().then((data) => {
-        if (req.device.type === "phone") {
-            res.render('mobile/m_map', {
-                title: 'Meteo Server',
-                stations_data: JSON.stringify(data),
-                logged_user: req.user,
-                message: req.flash(),
-            });
-        } else {
-            res.render('map', {
-                title: 'Meteo Server',
-                stations_data: JSON.stringify(data),
-                logged_user: req.user,
-                message: req.flash(),
-            });
-        }
-    }).catch((err) => {
-        req.flash('info', 'Errore');
-        res.redirect('/');
+        res.render("map", {
+            title: "Meteo Server",
+            stations_data: JSON.stringify(data),
+            mapbox_token: process.env.MAPBOX_TOKEN,
+            logged_user: req.user,
+            message: req.flash()
+        });
+    }).catch(() => {
+        req.flash("info", "Errore");
+        res.redirect("/");
     });
 });
 

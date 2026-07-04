@@ -1,49 +1,51 @@
-var express = require('express');
-var router = express.Router();
+const express = require("express");
+const router = express.Router();
+const fs = require("fs");
+const path = require("path");
+const multer = require("multer");
+const { check, validationResult } = require("express-validator");
+const db = require("../../../../database/database");
+const logger = require("../../../../utils/logger");
+const isAuthenticated = require("../../../../passport/is_auth");
+const isAdmin = require("../../../../passport/is_admin");
+const { FIRMWARE_UPDATE_DIR } = require("../../../../utils/paths");
 
-var fs = require('fs');
-var path = require('path');
-const { check, validationResult } = require('express-validator/check');
-
-var file_name;
-
-var multer = require('multer');
-var storage = multer.diskStorage({
+const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        return cb(null, path.join(WORKING_DIR, 'firmware_update'));
+        return cb(null, FIRMWARE_UPDATE_DIR);
     },
     filename: (req, file, cb) => {
-        file_name = req.body.Model + '_' + Date.now() + '.bin';
+        const file_name = `${req.body.Model}_${Date.now()}.bin`;
         return cb(null, file_name);
     }
 });
 
-var upload = multer({ storage: storage });
+const upload = multer({ storage });
 
 /* POST new update. */
-router.post('/', isAuthenticated, isAdmin, upload.single('File'), [
-    check('Model').exists().withMessage('Inserisci un Modello'),
-    check('Version').exists().isLength({ min: 5, max: 5 })/*.matches('/([0-1]\.[0-1]\.[0-1])/')*/.withMessage('Inserisci una Versione'),
+router.post("/", isAuthenticated, isAdmin, upload.single("File"), [
+    check("Model").exists().withMessage("Inserisci un Modello"),
+    check("Version").exists().isLength({ min: 5, max: 5 }).withMessage("Inserisci una Versione")
 ],
-    function (req, res, next) {
+    (req, res) => {
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
-            req.flash('info', errors.array()[0].msg);
+            req.flash("info", errors.array()[0].msg);
             try {
-                fs.unlinkSync(path.join(WORKING_DIR, 'firmware_update', file_name));
+                fs.unlinkSync(path.join(FIRMWARE_UPDATE_DIR, req.file.filename));
             } catch (err) {
                 logger.error("Error saving firmware update file to server");
             }
-            return res.redirect('/config/configuration');
+            return res.redirect("/config/configuration");
         }
 
-        db.createFirmwareUpdate(req.body.Model, req.body.Version, file_name).then((result) => {
-            req.flash('info', 'Aggiornamento creato');
-            res.redirect('/config/configuration');
-        }).catch((err) => {
-            req.flash('info', 'Errore');
-            res.redirect('/config/configuration');
-        })
+        db.createFirmwareUpdate(req.body.Model, req.body.Version, req.file.filename).then(() => {
+            req.flash("info", "Aggiornamento creato");
+            res.redirect("/config/configuration");
+        }).catch(() => {
+            req.flash("info", "Errore");
+            res.redirect("/config/configuration");
+        });
     });
 
 module.exports = router;

@@ -1,9 +1,11 @@
-var express = require('express');
-var router = express.Router();
+const express = require("express");
+const router = express.Router();
+const isAuthenticated = require("../../../passport/is_auth");
 
-router.get("/", isAuthenticated, function (req, res) {
-    req.logout();
-    res.redirect("/");
+router.get("/", isAuthenticated, (req, res) => {
+    req.logout(() => {
+        res.redirect("/");
+    });
 });
 
 module.exports = router;

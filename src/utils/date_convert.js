@@ -1,10 +1,9 @@
-var express = require('express');
+const moment = require("moment");
 
 function checkOnline(d) {
-    now = moment.utc()
-    last_update = moment.utc(d, "D/M/Y H:mm")
-    online = now.diff(last_update) <= 60 * 1000 * 60 * 2
-    return online;
+    const now = moment.utc();
+    const last_update = moment.utc(d, "D/M/Y H:mm");
+    return now.diff(last_update) <= 60 * 1000 * 60 * 2;
 }
 
 module.exports.checkOnline = checkOnline;

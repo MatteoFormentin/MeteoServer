@@ -1,42 +1,30 @@
 extends layout
 
 block content
-    style.
-        body {
-            background-color: rgb(44, 47, 51);
-        }
+    div.padding-base.padding-bottom
+        h1.little-padding-bottom(align = "center") Stazioni Meteo
 
-        h1 {
-            color: White;
-        }
+        if !data.length
+            p.text-center.text-muted Nessuna stazione configurata.
+        else
+            div.station-grid
+                each item in data
+                    div.station-card
+                        div.station-card__header
+                            div.station-card__title #{item.station} — #{item.location}
+                            div.station-card__meta Altitudine: #{item.altitude} mslm · Ultimo aggiornamento: #{item.last_update}
+                            if item.online
+                                span.status-pill.status-pill--online Online
+                            else
+                                span.status-pill.status-pill--offline Offline
 
-    h1.padding-base.little-padding-bottom(align = "center") STAZIONI METEO
-    each item in data
-        div.row(style="width: 100vw; margin: 0; padding: 0; padding-bottom: 25px;")
-            div.container.font-size.col-10
-                table.table.table-dark.container
-                    if(dateConvert.checkOnline(item.last_update))
-                        thead.bg-success
-                            tr.text-center
-                                th(colspan='2').
-                                    #{item.station} - #{item.location} - Altitudine: #{item.altitude} mslm -
-                                    Ultimo Aggiornamento: #{item.last_update} ONLINE
-                    else
-                        thead.bg-danger
-                            tr.text-center
-                                th(colspan='2').
-                                    #{item.station} - #{item.location} - Altitudine: #{item.altitude} mslm -
-                                    Ultimo Aggiornamento: #{item.last_update} OFFLINE
-
-                    tbody
-                        if(item.temperature !== "N/A")
-                            tr
-                                th(colspan='2') Temperatura / Umidità
-                            tr
-                                td(style="width: 25%")
-                                    i.wi.wi-thermometer.d-inline
-                                    p(style="padding-right: 5px;").d-inline Temperatura: #{item.temperature}°C
-
+                        if item.temperature !== "N/A"
+                            div.station-card__section-title Temperatura / Umidità
+                            div.station-card__body
+                                div.metric
+                                    i.wi.wi-thermometer
+                                    span.metric__label Temperatura
+                                    span.metric__value= item.temperature + "°C"
                                     if(parseInt(item.temperature_trend) < -5)
                                         i.wi.wi-direction-down.text-info
                                     else if(parseInt(item.temperature_trend) < -1)
@@ -51,44 +39,44 @@ block content
                                         i.wi.wi-direction-up.text-danger
 
                                 if(item.humidity !== "N/A" && item.temperature > 10)
-                                    td(style="width: 50%")
-                                        i.wi.wi-thermometer.d-inline
-                                        p.d-inline Percepita: #{item.humidex}°C
-
+                                    div.metric
+                                        i.wi.wi-thermometer
+                                        span.metric__label Percepita
+                                        span.metric__value= item.humidex + "°C"
                                 else if (item.wind !== "N/A")
-                                    td(style="width: 50%")
-                                        i.wi.wi-thermometer.d-inline
-                                        p.d-inline Percepita: #{item.windchill}°C
-                            tr
+                                    div.metric
+                                        i.wi.wi-thermometer
+                                        span.metric__label Percepita
+                                        span.metric__value= item.windchill + "°C"
+
                                 if(item.min_temperature !== "N/A" && item.max_temperature !== "N/A")
-                                    td(style="width: 50%").text-info
-                                        i.wi.wi-thermometer.d-inline
-                                        p.d-inline Minima: #{item.min_temperature}°C
-                                    td(style="width: 50%").text-danger
-                                        i.wi.wi-thermometer.d-inline
-                                        p.d-inline Massima: #{item.max_temperature}°C
-                                else
-                                    td(colspan='2')
-                                        i.wi.wi-thermometer.d-inline
-                                        p.d-inline Massime / Minime odierne non disponibili
+                                    div.metric
+                                        i.wi.wi-thermometer.text-info
+                                        span.metric__label Minima
+                                        span.metric__value= item.min_temperature + "°C"
+                                    div.metric
+                                        i.wi.wi-thermometer.text-danger
+                                        span.metric__label Massima
+                                        span.metric__value= item.max_temperature + "°C"
 
                         if(item.humidity !== "N/A")
-                            tr
-                                td(style="width: 50%")
-                                    i.wi.wi-humidity.d-inline
-                                    p.d-inline Umidità: #{item.humidity}%
-                                td(style="width: 50%")
-                                    i.wi.wi-thermometer.d-inline
-                                    p.d-inline Punto di Rugiada: #{item.dew_point}°C
+                            div.station-card__body
+                                div.metric
+                                    i.wi.wi-humidity
+                                    span.metric__label Umidità
+                                    span.metric__value= item.humidity + "%"
+                                div.metric
+                                    i.wi.wi-thermometer
+                                    span.metric__label Punto di Rugiada
+                                    span.metric__value= item.dew_point + "°C"
 
                         if(item.pressure !== "N/A")
-                            tr
-                                th(colspan='2') Pressione Atmosferica
-                            tr
-                                td(style="width: 50%")
-                                    i.wi.wi-barometer.d-inline
-                                    p(style="padding-right: 5px;").d-inline Pressione: #{item.pressure} hPa
-
+                            div.station-card__section-title Pressione Atmosferica
+                            div.station-card__body
+                                div.metric
+                                    i.wi.wi-barometer
+                                    span.metric__label Pressione
+                                    span.metric__value= item.pressure + " hPa"
                                     if(parseInt(item.pressure_trend) < -2)
                                         i.wi.wi-direction-down.text-info
                                     else if(parseInt(item.pressure_trend) < -1)
@@ -101,92 +89,81 @@ block content
                                         i.wi.wi-direction-up-right.text-danger
                                     else
                                         i.wi.wi-direction-up.text-danger
+                                div.metric
+                                    i.wi.wi-barometer
+                                    span.metric__label Livello del Mare
+                                    span.metric__value= item.sea_level_pressure + " hPa"
 
-                                td(style="width: 50%")
-                                    i.wi.wi-barometer.d-inline
-                                    p.d-inline Livello del Mare: #{item.sea_level_pressure} hPa
-
-                            tr
-                                th(colspan='2') Previsione Meteo
-                            tr
-                                td
-                                    p.d-inline #{item.forecast.forecast_phrase_it} 
+                            div.station-card__forecast= item.forecast.forecast_phrase_it
 
                         if(item.rain_last !== "N/A" && item.rain_sum !== "N/A")
-                            tr
-                                th(colspan='2') Pioggia
-                            tr
+                            div.station-card__section-title Pioggia
+                            div.station-card__body
                                 if(item.rain_last === 0)
-                                    td(style="width: 50%")
-                                        i.wi.wi-day-sunny.d-inline
-                                        p.d-inline Non Piove
+                                    div.metric
+                                        i.wi.wi-day-sunny
+                                        span.metric__value Non Piove
                                 else
-                                    td(style="width: 50%")
-                                        i.wi.wi-showers.d-inline
+                                    div.metric
+                                        i.wi.wi-showers
                                         if(item.rain_hour <= 1)
-                                            p.d-inline Pioviggine: #{item.rain_hour} mm
+                                            span.metric__value= "Pioviggine: " + item.rain_hour + " mm"
                                         else if(item.rain_hour <= 2)
-                                            p.d-inline Pioggia Debole: #{item.rain_hour} mm
+                                            span.metric__value= "Pioggia Debole: " + item.rain_hour + " mm"
                                         else if(item.rain_hour <= 5)
-                                            p.d-inline Pioggia Moderata: #{item.rain_hour} mm
+                                            span.metric__value= "Pioggia Moderata: " + item.rain_hour + " mm"
                                         else if(item.rain_hour <= 10)
-                                            p.d-inline Pioggia Forte: #{item.rain_hour} mm
+                                            span.metric__value= "Pioggia Forte: " + item.rain_hour + " mm"
                                         else if(item.rain_hour <= 30)
-                                            p.d-inline Rovescio: #{item.rain_hour} mm
-                                        else if(item.rain_hour > 30)
-                                            p.d-inline Nubifragio:#{item.rain_hour} mm
+                                            span.metric__value= "Rovescio: " + item.rain_hour + " mm"
+                                        else
+                                            span.metric__value= "Nubifragio: " + item.rain_hour + " mm"
 
-                                td(style="width: 50%")
-                                    i.wi.wi-showers.d-inline
-                                    p.d-inline Ultime 24 Ore: #{item.rain_day} mm
+                                div.metric
+                                    i.wi.wi-showers
+                                    span.metric__label Ultime 24 Ore
+                                    span.metric__value= item.rain_day + " mm"
 
                         if(item.wind !== "N/A")
-                            tr
-                                th(colspan='2') Vento
-                            tr
-                                td(style="width: 50%")
-                                    i.wi.wi-strong-wind.d-inline
-                                    p.d-inline Velocità: #{item.wind.speed} Km/h
-                                td(style="width: 50%")
-                                    i.wi.wi-wind.towards-23-deg.d-inline
-                                    p.d-inline Direzione: #{item.wind.cardinal_direction}
+                            div.station-card__section-title Vento
+                            div.station-card__body
+                                div.metric
+                                    i.wi.wi-strong-wind
+                                    span.metric__label Velocità
+                                    span.metric__value= item.wind.speed + " Km/h"
+                                div.metric
+                                    i.wi.wi-wind.towards-23-deg
+                                    span.metric__label Direzione
+                                    span.metric__value= item.wind.cardinal_direction
 
                         if(item.lighting !== "N/A")
-                            tr
-                                th(colspan='2') Ultimo Fulmine
-                            tr
-                                td(style="width: 50%")
-                                    i.wi.wi-time-1.d-inline
-                                    p.d-inline Ora: #{item.lighting.stamp}
-                                td(style="width: 50%")
-                                    i.wi.wi-lightning.d-inline
-                                    p.d-inline Distance: #{item.lighting.distance} Km
+                            div.station-card__section-title Ultimo Fulmine
+                            div.station-card__body
+                                div.metric
+                                    i.wi.wi-time-1
+                                    span.metric__label Ora
+                                    span.metric__value= item.lighting.stamp
+                                div.metric
+                                    i.wi.wi-lightning
+                                    span.metric__label Distanza
+                                    span.metric__value= item.lighting.distance + " Km"
 
                         if(item.air_quality !== "N/A")
-                            tr
-                                th(colspan='2') Qualità dell'Aria (Media Giornaliera)
-                            tr
-                                td(style="width: 50%")
-                                    i.wi.wi-smog.d-inline
-                                    p.d-inline PM 2.5: #{item.air_quality.PM25} ug/m^3 (Limite: 25 ug/m^3)
-                                td(style="width: 50%")
-                                    i.wi.wi-smog.d-inline
-                                    p.d-inline PM 10: #{item.air_quality.PM10} ug/m^3 (Limite: 50 ug/m^3)
-                            tr
+                            div.station-card__section-title Qualità dell'Aria (Media Giornaliera)
+                            div.station-card__body
+                                div.metric
+                                    i.wi.wi-smog
+                                    span.metric__label PM 2.5
+                                    span.metric__value= item.air_quality.PM25 + " ug/m³ (limite 25)"
+                                div.metric
+                                    i.wi.wi-smog
+                                    span.metric__label PM 10
+                                    span.metric__value= item.air_quality.PM10 + " ug/m³ (limite 50)"
+                            div(style="padding: 0 20px 18px;")
                                 - var iqa = item.air_quality.iqa
-                                if(iqa == 0)
-                                    td(colspan='2')
-                                        p.text-danger IQA: Molto Scarsa
-                                if(iqa == 1)
-                                    td(colspan='2')
-                                        p.text-danger IQA: Scarsa 
-                                if(iqa == 2)
-                                    td(colspan='2')
-                                        p.text-warning IQA: Accettabile 
-                                if(iqa == 3)
-                                    td(colspan='2')
-                                        p.text-success IQA: Buona
-                                if(iqa == 4)
-                                    td(colspan='2')
-                                        p.text-success IQA: Molto Buona
-
+                                if(iqa <= 1)
+                                    span.iqa-badge.iqa-badge--bad IQA: #{iqa === 0 ? "Molto Scarsa" : "Scarsa"}
+                                else if(iqa === 2)
+                                    span.iqa-badge.iqa-badge--ok IQA: Accettabile
+                                else
+                                    span.iqa-badge.iqa-badge--good IQA: #{iqa === 3 ? "Buona" : "Molto Buona"}

@@ -1,7 +1,8 @@
-var express = require('express');
+const database = require("../connection");
+const logger = require("../../utils/logger");
 
 module.exports.createUser = async function (email, name, password, admin) {
-    var query = 'INSERT INTO User(Email, Name, Password, Admin) VALUES (?, ?, ?, ?)';
+    const query = "INSERT INTO User(Email, Name, Password, Admin) VALUES (?, ?, ?, ?)";
     let res;
     try {
         res = await database.asynchQuery(query, [
@@ -11,9 +12,9 @@ module.exports.createUser = async function (email, name, password, admin) {
             admin
         ]);
     } catch (err) {
-        logger.error("DATABASE: Error creating user email: " + email);
-        throw err
-    };
+        logger.error(`DATABASE: Error creating user email: ${email}`);
+        throw err;
+    }
 
     return res;
-}
+};

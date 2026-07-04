@@ -1,87 +1,55 @@
-var express = require('express');
-var router = express.Router();
+const express = require("express");
+const router = express.Router();
+const moment = require("moment");
+const db = require("../../database/database");
+const isAuthenticated = require("../../passport/is_auth");
 
 /* GET history page. */
-router.get('/', isAuthenticated, function (req, res, next) {
+router.get("/", isAuthenticated, (req, res) => {
 
     //Check for empty date - limit result to current day
-    let date_start;
-    if (req.query.date_start) {
-        date_start = req.query.date_start;
-    } else {
-        date_start = moment.utc().startOf('day').format("Y-M-D H:mm");
-    }
-
-    let date_end;
-    if (req.query.date_end) {
-        date_end = req.query.date_end;
-    } else {
-        date_end = moment.utc().format("Y-M-D H:mm");
-    }
+    const date_start = req.query.date_start || moment.utc().startOf("day").format("Y-M-D H:mm");
+    const date_end = req.query.date_end || moment.utc().format("Y-M-D H:mm");
 
     //Elenco stazioni per menu selezione
-    db.listStation().then((rows) => {
-        let station = rows;
-
+    db.listStation().then((station) => {
         //A station is selected
-        if (req.query.station_id && !(req.query.station_id === '0')) {
+        if (req.query.station_id && req.query.station_id !== "0") {
             db.queryHistoryStationData(req.query.station_id, date_start, date_end).then((data) => {
-                if (req.device.type === "phone") {
-                    res.render('mobile/history/m_chart', {
-                        title: 'Meteo Server',
-                        logged_user: req.user,
-                        type: 0,
-                        data: data,
-                        station: station,
-                        date_start: date_start,
-                        date_end: date_end
-                    });
-                } else if (req.query.type === "0") {
-                    res.render('history/chart', {
-                        title: 'Meteo Server',
-                        logged_user: req.user,
-                        type: 0,
-                        data: data,
-                        station: station,
-                        date_start: date_start,
-                        date_end: date_end
-                    });
-                } else if (req.query.type === "1") {
-                    res.render('history/table', {
-                        title: 'Meteo Server',
+                if (req.query.type === "1") {
+                    res.render("history/table", {
+                        title: "Meteo Server",
                         logged_user: req.user,
                         type: 1,
-                        data: data,
-                        station: station,
-                        date_start: date_start,
-                        date_end: date_end
+                        data,
+                        station,
+                        date_start,
+                        date_end
+                    });
+                } else {
+                    res.render("history/chart", {
+                        title: "Meteo Server",
+                        logged_user: req.user,
+                        type: 0,
+                        data,
+                        station,
+                        date_start,
+                        date_end
                     });
                 }
-            }).catch((err) => {
-                req.flash('info', 'Errore');
-                res.redirect('/');
+            }).catch(() => {
+                req.flash("info", "Errore");
+                res.redirect("/");
             });
-
         } else { //Se non è selezionata una stazione non visualizzare niente
-            if (req.device.type === "phone") {
-                res.render('mobile/history/m_history', {
-                    title: 'Meteo Server',
-                    logged_user: req.user,
-                    message: req.flash(),
-                    station: station,
-                    date_start: date_start,
-                    date_end: date_end
-                });
-            } else {
-                res.render('history/history', {
-                    title: 'Meteo Server',
-                    logged_user: req.user,
-                    message: req.flash(),
-                    station: station,
-                    date_start: date_start,
-                    date_end: date_end
-                });
-            }
+            res.render("history/history", {
+                title: "Meteo Server",
+                logged_user: req.user,
+                message: req.flash(),
+                station,
+                date_start,
+                date_end
+            });
         }
     });
 });

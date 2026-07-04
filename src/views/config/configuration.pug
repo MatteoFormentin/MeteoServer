@@ -1,8 +1,8 @@
 extends ../layout
 
 block content
-    div.padding-base
-        h1.text-center Configurazione
+    div.padding-base.padding-bottom
+        h1.text-center.little-padding-bottom Configurazione
         ul.nav.nav-tabs(role='tablist')
             li.nav-item
                 a.nav-link.active(data-toggle='tab' href='#stat') Stazioni
@@ -61,7 +61,7 @@ block content
                             td.align-middle#thAltitude=item.altitude
                             td.align-middle#thModel=item.model
                             td.align-middle#thFirmwareVersion=item.firmware_version
-                            td.align-middle=moment.utc(item.last_update).format("D/M/Y H:mm")
+                            td.align-middle=item.last_update_formatted
                             td.align-middle#thToken=item.token
                             td
                                 div
@@ -224,7 +224,7 @@ block content
                             td.align-middle=item.model
                             td.align-middle=item.version
                             td.align-middle.d-none=item.file_name
-                            td.align-middle=moment.utc(item.stamp).format("D/M/Y H:mm")
+                            td.align-middle=item.stamp_formatted
                             td
                                 div
                                     form.form-inline.d-inline(method='POST' action='/config/firmware_update/delete_update')

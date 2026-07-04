@@ -1,11 +1,11 @@
-var express = require('express');
-
+const database = require("../../connection");
+const logger = require("../../../utils/logger");
 
 module.exports.listStation = async function () {
-    let station = [];
+    const station = [];
     try {
-        let rows = await database.asynchQuery('SELECT Id, StationName, Location, Latitude, Longitude, Altitude FROM Station');
-        for (item of rows) {
+        const rows = await database.asynchQuery("SELECT Id, StationName, Location, Latitude, Longitude, Altitude FROM Station");
+        for (const item of rows) {
             station.push({
                 id: item.Id,
                 name: item.StationName,
@@ -16,8 +16,8 @@ module.exports.listStation = async function () {
             });
         }
     } catch (err) {
-        logger.error("DATABASE: Error getting all station (list), message: " + err.message);
+        logger.error(`DATABASE: Error getting all station (list), message: ${err.message}`);
         throw err;
     }
     return station;
-}
+};
